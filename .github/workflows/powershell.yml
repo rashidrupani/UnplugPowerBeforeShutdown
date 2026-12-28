@@ -1,0 +1,12 @@
+name: PowerShell validation
+on:
+  push:
+  pull_request:
+jobs:
+  syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PowerShell syntax
+        shell: powershell
+        run: .\tests\Test-Syntax.ps1
