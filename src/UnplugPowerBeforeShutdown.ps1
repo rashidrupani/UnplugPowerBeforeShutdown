@@ -141,8 +141,8 @@ namespace UnplugPowerBeforeShutdown {
                 if (s.ACLineStatus == 1) {
                     ShowPowerAlert(
                         "Unplug the charger before shutdown",
-                        "Your charger is still connected",
-                        "Please disconnect the power adapter before shutting down your laptop.",
+                        "UNPLUG YOUR CHARGER BEFORE SHUTDOWN",
+                        "Your laptop is still connected to its power adapter. Shutdown has been blocked.",
                         "After unplugging the charger, select Shut down again."
                     );
                     m.Result = IntPtr.Zero;
