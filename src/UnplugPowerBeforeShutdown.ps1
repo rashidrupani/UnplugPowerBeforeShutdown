@@ -57,7 +57,7 @@ namespace UnplugPowerBeforeShutdown {
             Controls.Add(status);
 
             Label title = new Label();
-            title.Text = heading.ToUpperInvariant();
+            title.Text = heading;
             title.Font = new Font("Segoe UI", 25F, FontStyle.Bold);
             title.ForeColor = Color.FromArgb(80, 255, 120);
             title.Location = new Point(40, 78);
@@ -84,7 +84,6 @@ namespace UnplugPowerBeforeShutdown {
             detailText.ForeColor = Color.FromArgb(110, 255, 145);
             detailText.Location = new Point(16, 10);
             detailText.Size = new Size(655, 48);
-            Controls.Add(detailPanel);
             detailPanel.Controls.Add(detailText);
 
             Button ok = new Button();
@@ -106,6 +105,9 @@ namespace UnplugPowerBeforeShutdown {
 
     public class GuardForm : Form {
         private const int WM_QUERYENDSESSION = 0x0011;
+        private bool highBatteryAlertShown = false;
+        private bool lowBatteryAlertShown = false;
+        private readonly Timer batteryTimer;
 
         public GuardForm() {
             Text = "UnplugPowerBeforeShutdown";
@@ -114,6 +116,48 @@ namespace UnplugPowerBeforeShutdown {
             StartPosition = FormStartPosition.Manual;
             Location = new Point(-32000, -32000);
             Size = new Size(1, 1);
+
+            batteryTimer = new Timer();
+            batteryTimer.Interval = 30000;
+            batteryTimer.Tick += (sender, args) => CheckBatteryAlerts();
+            batteryTimer.Start();
+        }
+
+        private void CheckBatteryAlerts() {
+            SYSTEM_POWER_STATUS s;
+            if (!NativePower.GetSystemPowerStatus(out s) || s.BatteryLifePercent > 100) return;
+
+            int level = s.BatteryLifePercent;
+
+            // High-battery warning is relevant only while the AC adapter is connected.
+            if (s.ACLineStatus == 1 && level > 92) {
+                if (!highBatteryAlertShown) {
+                    highBatteryAlertShown = true;
+                    ShowPowerAlert(
+                        "Battery level alert",
+                        "Battery level reached: " + level + "%",
+                        "Your battery is above 92% while the charger is connected.",
+                        "DISCONNECT CHARGER"
+                    );
+                }
+            } else {
+                highBatteryAlertShown = false;
+            }
+
+            // Low-battery warning is relevant when running on battery power.
+            if (s.ACLineStatus == 0 && level < 25) {
+                if (!lowBatteryAlertShown) {
+                    lowBatteryAlertShown = true;
+                    ShowPowerAlert(
+                        "Battery level alert",
+                        "Battery level reached: " + level + "%",
+                        "Your laptop battery is below 25%. Connect the power adapter now.",
+                        "CHARGE NOW"
+                    );
+                }
+            } else {
+                lowBatteryAlertShown = false;
+            }
         }
 
         private void ShowPowerAlert(string windowTitle, string heading, string message, string detail) {
