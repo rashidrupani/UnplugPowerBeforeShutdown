@@ -1,3 +1,14 @@
+## 👤 Author
+
+**Rashid Rupani**
+- GitHub: [@rashidrupani](https://github.com/rashidrupani)
+- X: [rashidrupani](https://x.com/rashidrupani)
+- Instagram [rashidrupani](https://instagram.com/rashidrupani)
+- YouTube [rashidrupani](https://youtube.com/rashidrupani)
+- Website: [ouchh.com](https://ouchh.com)
+
+
+
 # UnplugPowerBeforeShutdown
 
 A small Windows utility that reminds you to unplug the AC adapter before shutting down your laptop.
@@ -94,5 +105,16 @@ It does not inspect, collect, or transmit personal data and makes no network con
 ## License
 
 MIT. See LICENSE.
+
+
+
+<div align="center">
+
+Made with ❤️ by **[Ouchh.com Studio](https://ouchh.com)** — Rashid Rupani
+
+⭐ **If you enjoyed this, a star on the repo helps other people find it.**
+
+</div>
+
 
 Provided as-is, without warranty. Windows shutdown behavior varies by version and shutdown path. Do not rely on this utility as a safety-critical control.
