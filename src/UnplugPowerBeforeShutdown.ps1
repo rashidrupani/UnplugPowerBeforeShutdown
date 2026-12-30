@@ -144,15 +144,18 @@ namespace UnplugPowerBeforeShutdown {
                 highBatteryAlertShown = false;
             }
 
-            // Low-battery warning is relevant when running on battery power.
-            if (s.ACLineStatus == 0 && level < 25) {
+            // Warn below 25% whether or not the adapter is already connected.
+            if (level < 25) {
                 if (!lowBatteryAlertShown) {
                     lowBatteryAlertShown = true;
+                    bool adapterConnected = s.ACLineStatus == 1;
                     ShowPowerAlert(
                         "Battery level alert",
                         "Battery level reached: " + level + "%",
-                        "Your laptop battery is below 25%. Connect the power adapter now.",
-                        "CHARGE NOW"
+                        adapterConnected
+                            ? "Your laptop battery is below 25%. Keep the power adapter connected."
+                            : "Your laptop battery is below 25%. Connect the power adapter now.",
+                        adapterConnected ? "KEEP CHARGER CONNECTED" : "CHARGE NOW"
                     );
                 }
             } else {
