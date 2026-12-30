@@ -15,11 +15,13 @@ A small Windows utility that reminds you to unplug the AC adapter before shuttin
 
 ## Behaviour
 
-- AC adapter connected: cancels the normal shutdown request and displays a warning.
-- AC adapter disconnected: allows shutdown to continue.
-- Power state unknown: cancels shutdown as a precaution and explains why.
+- AC adapter connected during shutdown: cancels the normal shutdown request and displays a warning.
+- AC adapter disconnected during shutdown: allows shutdown to continue.
+- Power state unknown during shutdown: cancels shutdown as a precaution and explains why.
+- Battery above 92% while AC is connected: displays a large alert showing the current percentage and asking you to disconnect the charger.
+- Battery below 25% while AC is disconnected: displays a large alert showing the current percentage and asking you to charge now.
 
-It checks whether AC power is connected, not whether the battery is charging. It can warn even when the battery is full.
+Battery alerts are checked every 30 seconds. Each alert appears once while its condition remains true and can appear again after the battery leaves and later re-enters that threshold. Windows supplies the battery percentage, which may be rounded or unavailable on some hardware.
 
 ## Reliability and automatic recovery
 
@@ -89,6 +91,8 @@ Run .\tests\Test-Syntax.ps1. This validates PowerShell syntax only. It does not 
 ## How it works
 
 The guard creates a hidden Windows Forms top-level window and handles WM_QUERYENDSESSION. It calls the Windows GetSystemPowerStatus API and checks ACLineStatus: 0 means offline, 1 means online, and 255 means unknown. When AC is online, it returns FALSE for the shutdown query.
+
+A Windows Forms timer checks battery percentage and AC state every 30 seconds. The high-battery alert is shown only while AC is connected and the battery is above 92%. The low-battery alert is shown only while AC is disconnected and the battery is below 25%. A latch prevents the same alert from reopening repeatedly while its condition remains true.
 
 The watchdog is a separate PowerShell process that checks for the guard every 15 seconds and starts it again if it is missing. It also relies on Task Scheduler's restart-on-failure setting.
 
